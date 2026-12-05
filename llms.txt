@@ -332,7 +332,7 @@ const createResult = await site.page.create({
 | `getRevisions()` | `WikidotResultAsync<PageRevisionCollection>` | Get revision history |
 | `getCompleteRevisions()` | `WikidotResultAsync<PageRevisionCollection>` | Fetch the whole revision history (always, not cached) and fail with `ResponseDataError` unless it is provably complete. See `PageRevisionCollection.acquireComplete` |
 | `getVotes()` | `WikidotResultAsync<PageVoteCollection>` | Get vote information |
-| `getFiles()` | `WikidotResultAsync<PageFileCollection>` | Get attached files |
+| `getFiles()` | `WikidotResultAsync<PageFileCollection>` | Get attached files. Fails with `ResponseDataError` when the response is neither a file list nor the "no files" page, when a file row cannot be parsed, or when the bulk response for the page is missing, so an empty collection always means the page has no files. Fails with `UnexpectedError` when the page ID is not acquired |
 | `getMetas()` | `WikidotResultAsync<PageMetaCollection>` | Get meta tags |
 | `getDiscussion()` | `WikidotResultAsync<ForumThread \| null>` | Get discussion thread |
 | `edit(options)` | `WikidotResultAsync<void>` | Edit page (login required) |
