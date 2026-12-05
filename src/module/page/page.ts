@@ -9,6 +9,7 @@ import {
   LoginRequiredError,
   NoElementError,
   NotFoundException,
+  ResponseDataError,
   TargetError,
   TargetExistsError,
   UnexpectedError,
@@ -537,9 +538,9 @@ export class Page {
         if (result.isErr()) {
           throw result.error;
         }
-        // _files should be set by getPageFiles()
+        // getPageFiles() skips pages without an ID instead of failing
         if (this._files === null) {
-          this._files = new PageFileCollection(this, []);
+          throw new UnexpectedError('Page ID must be acquired before getting files');
         }
         return this._files;
       })(),
@@ -1101,16 +1102,18 @@ export class PageCollection extends Array<Page> {
           throw result.error;
         }
 
-        for (let i = 0; i < targetPages.length; i++) {
-          const page = targetPages[i];
+        // Parse every page before assigning any, so a failure leaves no page half-updated
+        const parsed = targetPages.map((page, i) => {
           const response = result.value[i];
-          if (!page || !response) continue;
-
-          const html = requireBody(response, 'files/PageFilesModule');
-          const $ = cheerio.load(html);
-          const files = PageFileCollection._parseFromHtml(page, $);
-          page._files = new PageFileCollection(page, files);
-        }
+          if (!response) {
+            throw new ResponseDataError(`No file list response for ${page.fullname}`);
+          }
+          const $ = cheerio.load(requireBody(response, 'files/PageFilesModule'));
+          return new PageFileCollection(page, PageFileCollection._parseFromHtml(page, $));
+        });
+        targetPages.forEach((page, i) => {
+          page._files = parsed[i] ?? null;
+        });
 
         return new PageCollection(site, pages);
       })(),

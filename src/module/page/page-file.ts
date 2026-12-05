@@ -1,5 +1,10 @@
 import * as cheerio from 'cheerio';
-import { LoginRequiredError, UnexpectedError, WikidotError } from '../../common/errors';
+import {
+  LoginRequiredError,
+  ResponseDataError,
+  UnexpectedError,
+  WikidotError,
+} from '../../common/errors';
 import { fromPromise, type WikidotResultAsync } from '../../common/types';
 import { flag, omitFalsy, requireBody } from '../../connector';
 import type { Page } from './page';
@@ -236,25 +241,30 @@ export class PageFileCollection extends Array<PageFile> {
   /**
    * Parse file information from HTML response
    * Internal helper for acquire() and PageCollection.acquirePageFiles()
+   *
+   * Fails with ResponseDataError when the response is neither a file list nor
+   * the "no files" page, or when a file row cannot be parsed, so that callers
+   * never mistake a broken response for a page whose files were all deleted.
    */
   static _parseFromHtml(page: Page, $: cheerio.CheerioAPI): PageFile[] {
     const filesTable = $('table.page-files');
     if (filesTable.length === 0) {
+      if ($('#files-page-id').length === 0) {
+        throw new ResponseDataError(`Unrecognized file list response for ${page.fullname}`);
+      }
       return [];
     }
 
     const files: PageFile[] = [];
 
     filesTable.find("tbody tr[id^='file-row-']").each((_i, row) => {
-      const rowId = $(row).attr('id');
-      if (!rowId) return;
-
+      const rowId = $(row).attr('id') ?? '';
       const fileId = Number.parseInt(rowId.replace('file-row-', ''), 10);
       const tds = $(row).find('td');
-      if (tds.length < 3) return;
-
-      const linkElem = $(tds[0]).find('a');
-      if (linkElem.length === 0) return;
+      const linkElem = tds.length >= 3 ? $(tds[0]).find('a') : null;
+      if (Number.isNaN(fileId) || !linkElem || linkElem.length === 0) {
+        throw new ResponseDataError(`Unparsable file row ${rowId} for ${page.fullname}`);
+      }
 
       const name = linkElem.text().trim();
       const href = linkElem.attr('href') ?? '';
