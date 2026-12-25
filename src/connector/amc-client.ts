@@ -196,6 +196,9 @@ export class AMCClient {
 
   /**
    * Check site existence and SSL support status
+   *
+   * Connects over https only. A site that cannot be reached over https is reported as an
+   * error instead of falling back to http.
    * @param siteName - Site name
    * @returns SSL support status (true: HTTPS, false: HTTP)
    */
@@ -213,21 +216,33 @@ export class AMCClient {
 
     return fromPromise(
       (async () => {
-        const response = await fetchWithRetry(`http://${siteName}.${this.domain}`, this.config, {
+        // Ask over https, never over http: Wikidot redirects every host (even nonexistent ones)
+        // from http to https, so an http response says nothing about the site itself.
+        const siteUrl = `https://${siteName}.${this.domain}`;
+        const response = await fetchWithRetry(siteUrl, this.config, {
           method: 'GET',
           redirect: 'manual',
-          checkOk: false, // Don't retry on HTTP errors (redirect statuses are expected)
+          checkOk: false, // Don't retry on HTTP errors (the status is inspected below)
         });
+
+        // Only the status and headers are needed; a failed discard does not affect the result
+        await response.body?.cancel().catch(() => {});
 
         // 404 means site does not exist
         if (response.status === 404) {
           throw new NotFoundException(`Site is not found: ${siteName}.${this.domain}`);
         }
 
-        // SSL supported if redirected to https
-        const isSSL =
-          REDIRECT_STATUSES.has(response.status) &&
-          response.headers.get('Location')?.startsWith('https') === true;
+        // SSL supported unless the site sends https visitors back to http on the same host.
+        // A redirect to another host (custom domain) says nothing about this host, and treating
+        // it as non-SSL would send AMC requests with the session cookie over http.
+        const location = REDIRECT_STATUSES.has(response.status)
+          ? response.headers.get('Location')
+          : null;
+        const target = location ? new URL(location, siteUrl) : null;
+        const isSSL = !(
+          target?.protocol === 'http:' && target.hostname === new URL(siteUrl).hostname
+        );
 
         // Save to cache
         this.sslCache.set(siteName, isSSL);
