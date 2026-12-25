@@ -225,8 +225,8 @@ export class AMCClient {
           checkOk: false, // Don't retry on HTTP errors (the status is inspected below)
         });
 
-        // Only the status and headers are needed
-        await response.body?.cancel();
+        // Only the status and headers are needed; a failed discard does not affect the result
+        await response.body?.cancel().catch(() => {});
 
         // 404 means site does not exist
         if (response.status === 404) {
