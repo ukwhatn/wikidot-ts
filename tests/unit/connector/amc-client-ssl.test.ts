@@ -38,6 +38,11 @@ describe('checkSiteSSL', () => {
     ],
     ['302 redirect to a relative path', { status: 302, headers: { Location: '/start' } }, true],
     [
+      '301 redirect to an http URL on another host (custom domain)',
+      { status: 301, headers: { Location: 'http://example.com/' } },
+      true,
+    ],
+    [
       '301 redirect back to http',
       { status: 301, headers: { Location: 'http://scp-jp.wikidot.com/' } },
       false,
@@ -66,6 +71,7 @@ describe('checkSiteSSL', () => {
     const result = await new AMCClient(FAST_CONFIG).checkSiteSSL('scp-jp');
 
     expect(result._unsafeUnwrapErr()).toBeInstanceOf(NotFoundException);
+    expect(httpMock.getRequestHistory().map((r) => r.url)).toEqual([SITE_URL]);
   });
 
   test('https connection failure is an error and does not fall back to http', async () => {

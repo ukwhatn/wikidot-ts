@@ -216,23 +216,32 @@ export class AMCClient {
 
     return fromPromise(
       (async () => {
-        // Port 80 is never contacted: Wikidot redirects every host (even nonexistent ones)
+        // Ask over https, never over http: Wikidot redirects every host (even nonexistent ones)
         // from http to https, so an http response says nothing about the site itself.
-        const response = await fetchWithRetry(`https://${siteName}.${this.domain}`, this.config, {
+        const siteUrl = `https://${siteName}.${this.domain}`;
+        const response = await fetchWithRetry(siteUrl, this.config, {
           method: 'GET',
           redirect: 'manual',
           checkOk: false, // Don't retry on HTTP errors (the status is inspected below)
         });
+
+        // Only the status and headers are needed
+        await response.body?.cancel();
 
         // 404 means site does not exist
         if (response.status === 404) {
           throw new NotFoundException(`Site is not found: ${siteName}.${this.domain}`);
         }
 
-        // SSL supported unless the site sends https visitors back to http
+        // SSL supported unless the site sends https visitors back to http on the same host.
+        // A redirect to another host (custom domain) says nothing about this host, and treating
+        // it as non-SSL would send AMC requests with the session cookie over http.
+        const location = REDIRECT_STATUSES.has(response.status)
+          ? response.headers.get('Location')
+          : null;
+        const target = location ? new URL(location, siteUrl) : null;
         const isSSL = !(
-          REDIRECT_STATUSES.has(response.status) &&
-          response.headers.get('Location')?.startsWith('http://') === true
+          target?.protocol === 'http:' && target.hostname === new URL(siteUrl).hostname
         );
 
         // Save to cache
