@@ -285,7 +285,7 @@ export class Site {
     return fromPromise(
       (async () => {
         // Fetch site page (HTTP request, following redirects, with retry)
-        const url = `http://${unixName}.wikidot.com`;
+        const url = `https://${unixName}.wikidot.com`;
         const response = await fetchWithRetry(url, client.amcClient.config, {
           headers: client.amcClient.header.getHeaders(),
           checkOk: false, // Handle HTTP errors manually for better error messages
@@ -355,7 +355,7 @@ export class Site {
           title = unixName; // Fallback
         }
 
-        // Check SSL support (based on whether the redirect URL starts with https)
+        // Check SSL support (false only if the site redirected back to http)
         const sslSupported = response.url.startsWith('https');
 
         return new Site(client, {

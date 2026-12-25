@@ -196,6 +196,9 @@ export class AMCClient {
 
   /**
    * Check site existence and SSL support status
+   *
+   * Connects over https only. A site that cannot be reached over https is reported as an
+   * error instead of falling back to http.
    * @param siteName - Site name
    * @returns SSL support status (true: HTTPS, false: HTTP)
    */
@@ -213,10 +216,12 @@ export class AMCClient {
 
     return fromPromise(
       (async () => {
-        const response = await fetchWithRetry(`http://${siteName}.${this.domain}`, this.config, {
+        // Port 80 is never contacted: Wikidot redirects every host (even nonexistent ones)
+        // from http to https, so an http response says nothing about the site itself.
+        const response = await fetchWithRetry(`https://${siteName}.${this.domain}`, this.config, {
           method: 'GET',
           redirect: 'manual',
-          checkOk: false, // Don't retry on HTTP errors (redirect statuses are expected)
+          checkOk: false, // Don't retry on HTTP errors (the status is inspected below)
         });
 
         // 404 means site does not exist
@@ -224,10 +229,11 @@ export class AMCClient {
           throw new NotFoundException(`Site is not found: ${siteName}.${this.domain}`);
         }
 
-        // SSL supported if redirected to https
-        const isSSL =
+        // SSL supported unless the site sends https visitors back to http
+        const isSSL = !(
           REDIRECT_STATUSES.has(response.status) &&
-          response.headers.get('Location')?.startsWith('https') === true;
+          response.headers.get('Location')?.startsWith('http://') === true
+        );
 
         // Save to cache
         this.sslCache.set(siteName, isSSL);
