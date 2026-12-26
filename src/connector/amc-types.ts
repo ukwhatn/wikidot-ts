@@ -4,13 +4,7 @@ import { z } from 'zod';
  * AMC request body value type
  */
 export type AMCRequestBodyValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | Record<string, unknown>
-  | AMCRequestBodyValue[];
+  string | number | boolean | null | undefined | Record<string, unknown> | AMCRequestBodyValue[];
 
 /**
  * AMC request body type definition

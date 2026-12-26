@@ -20,14 +20,7 @@ import type { Site } from '../site';
  * `options` JSON (distinct from history/PageRevisionListModule's 7 -- this
  * one adds "new" and lacks nothing page history has). */
 export type RecentChangesOptionKey =
-  | 'all'
-  | 'source'
-  | 'title'
-  | 'tags'
-  | 'move'
-  | 'files'
-  | 'new'
-  | 'meta';
+  'all' | 'source' | 'title' | 'tags' | 'move' | 'files' | 'new' | 'meta';
 
 /**
  * Accessor for site-wide tooling views (Site Tools, Wanted/Orphaned Pages,

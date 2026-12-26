@@ -149,13 +149,13 @@ if (result.isOk()) {
 
 ## Main Error Types
 
-| Error | Description |
-|-------|-------------|
+| Error                | Description              |
+| -------------------- | ------------------------ |
 | `LoginRequiredError` | Operation requires login |
-| `NotFoundException` | Resource not found |
-| `ForbiddenError` | Access denied |
-| `TargetExistsError` | Resource already exists |
-| `WikidotStatusError` | Wikidot API error |
+| `NotFoundException`  | Resource not found       |
+| `ForbiddenError`     | Access denied            |
+| `TargetExistsError`  | Resource already exists  |
+| `WikidotStatusError` | Wikidot API error        |
 
 ## Differences from wikidot.py
 
@@ -165,11 +165,11 @@ wikidot-ts is a port of wikidot.py, with some differences to follow TypeScript c
 
 Python properties using the `@property` decorator are implemented as getter methods in TypeScript.
 
-| Python (wikidot.py) | TypeScript (wikidot-ts) |
-|---------------------|------------------------|
-| `site.base_url` | `site.getBaseUrl()` |
-| `page.url` | `page.getUrl()` |
-| `user.avatar_url` | `user.avatarUrl` (readonly property) |
+| Python (wikidot.py) | TypeScript (wikidot-ts)              |
+| ------------------- | ------------------------------------ |
+| `site.base_url`     | `site.getBaseUrl()`                  |
+| `page.url`          | `page.getUrl()`                      |
+| `user.avatar_url`   | `user.avatarUrl` (readonly property) |
 
 ### Naming Conventions
 
@@ -193,10 +193,10 @@ except NotFoundException:
 
 ```typescript
 // TypeScript
-const result = await site.page.get("scp-001");
+const result = await site.page.get('scp-001');
 if (result.isErr()) {
   if (result.error instanceof NotFoundException) {
-    console.log("Page not found");
+    console.log('Page not found');
   }
 }
 ```
@@ -207,7 +207,7 @@ Some methods support optional arguments similar to the Python version.
 
 ```typescript
 // raiseWhenNotFound option
-const user = await client.user.get("username", { raiseWhenNotFound: true });
+const user = await client.user.get('username', { raiseWhenNotFound: true });
 
 // returnExceptions option (AMCClient)
 const results = await client.amcClient.requestWithOptions(bodies, { returnExceptions: true });
