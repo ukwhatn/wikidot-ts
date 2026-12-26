@@ -34,38 +34,42 @@ bun test
 
 ## Test Coverage
 
-| Test File | Covered Features |
-|-----------|------------------|
-| site.test.ts | Site retrieval, page retrieval |
-| page-lifecycle.test.ts | Page creation, retrieval, editing, deletion |
-| page-tags.test.ts | Tag addition, modification, deletion |
-| page-meta.test.ts | Meta setting, retrieval, update, deletion |
-| page-revision.test.ts | Revision history retrieval, latest revision retrieval |
-| page-votes.test.ts | Vote information retrieval |
-| page-discussion.test.ts | Discussion retrieval, post creation |
-| forum-category.test.ts | Forum category listing, thread retrieval |
-| user.test.ts | User search, bulk retrieval |
-| pm.test.ts | Inbox/outbox retrieval, message verification |
+| Test File               | Covered Features                                      |
+| ----------------------- | ----------------------------------------------------- |
+| site.test.ts            | Site retrieval, page retrieval                        |
+| page-lifecycle.test.ts  | Page creation, retrieval, editing, deletion           |
+| page-tags.test.ts       | Tag addition, modification, deletion                  |
+| page-meta.test.ts       | Meta setting, retrieval, update, deletion             |
+| page-revision.test.ts   | Revision history retrieval, latest revision retrieval |
+| page-votes.test.ts      | Vote information retrieval                            |
+| page-discussion.test.ts | Discussion retrieval, post creation                   |
+| forum-category.test.ts  | Forum category listing, thread retrieval              |
+| user.test.ts            | User search, bulk retrieval                           |
+| pm.test.ts              | Inbox/outbox retrieval, message verification          |
 
 ## Skipped Features
 
 The following features are skipped in integration tests:
 
 ### 1. Site Join Application
+
 - Reason: Site join applications require manual approval
 - Related API: `site.application.*`
 
 ### 2. Private Message Sending
+
 - Reason: To avoid sending messages to real users
 - Related API: `client.privateMessage.send()`
 - Note: Only retrieval is tested. Messages must be pre-populated in Inbox/Outbox
 
 ### 3. Forum Category/Thread Creation
+
 - Reason: To avoid permanent changes to forum structure
 - Related API: `site.forum.createThread()`
 - Note: Only page discussion posts are tested
 
 ### 4. Member Invitation
+
 - Reason: To avoid inviting real users
 - Related API: `site.member.invite()`
 

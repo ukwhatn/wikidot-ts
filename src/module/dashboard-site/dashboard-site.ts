@@ -24,11 +24,7 @@ import type { Client } from '../client';
 
 /** `template` values accepted by NewSiteAction/createSite (form(new-site-form)) */
 export type NewSiteTemplate =
-  | 'standard-template'
-  | 'blog-template'
-  | 'blank-template'
-  | 'default-template'
-  | 'notebooks';
+  'standard-template' | 'blog-template' | 'blank-template' | 'default-template' | 'notebooks';
 
 /** `privacy` values accepted by NewSiteAction/createSite (form(new-site-form)) */
 export type NewSitePrivacy = 'open' | 'closed' | 'private';

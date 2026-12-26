@@ -108,17 +108,17 @@ if (!clientResult.isOk()) throw new Error('Failed');
 const client = clientResult.value;
 
 // Site - Site operations
-const siteResult = await client.site.get("scp-jp");
+const siteResult = await client.site.get('scp-jp');
 if (!siteResult.isOk()) throw new Error('Failed');
 const site = siteResult.value;
 
 // Page search
-const pagesResult = await site.pages.search({ category: "*", tags: ["tag1"] });
+const pagesResult = await site.pages.search({ category: '*', tags: ['tag1'] });
 if (!pagesResult.isOk()) throw new Error('Failed');
 const pages = pagesResult.value;
 
 // Page - Page operations
-const pageResult = await site.page.get("page-name");
+const pageResult = await site.page.get('page-name');
 if (!pageResult.isOk()) throw new Error('Failed');
 const page = pageResult.value;
 await page.getSource();
